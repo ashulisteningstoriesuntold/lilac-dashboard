@@ -56,7 +56,13 @@ export const areas = body => `<div class="areas">${X.AREAS.map((a, i) => `<artic
 /** Today for one area: what is good, what to skip, and one optional small thing. */
 export function dayArea(m, i) {
   const d = m.today, [good, skip] = X.MOON_AREA[d.house][i], n = X.NUM_AREA[d.num.day], own = ME.menu?.[i], opt = own && own[d.parts.d % own.length];
-  return `<p><span class="hl">Good today</span><br>${good}</p><p><b>Better to skip</b><br>${skip}</p>${n[0] === i ? `<p class="num"><b>Your number ${d.num.day} day adds:</b> ${n[1]}. Skip ${n[2]}.</p>` : ''}${opt ? `<label class="tick"><input type="checkbox" data-tick="${esc(opt)}"> ${esc(opt)}</label>` : ''}`;
+  return `<p><span class="hl">Do</span><br>${good}.</p><p><b>Don't</b><br>${cap(skip)}.</p>${n[0] === i ? `<p class="num"><b>Your number ${d.num.day} day adds:</b> ${n[1]}. Don't ${n[2]}.</p>` : ''}${opt ? `<label class="tick"><input type="checkbox" data-tick="${esc(opt)}"> ${esc(opt)}</label>` : ''}`;
+}
+/** The two best days of the week for one area: the Moon's spot first, then how easy the day is. */
+export function bestFor(m, i) {
+  const rank = d => { const k = X.AREA_BEST[i].indexOf(d.house); return (k < 0 ? 9 : k) - d.score / 2; };
+  const top = [...m.week.days].sort((a, b) => rank(a) - rank(b) || a.at - b.at)[0];
+  return { days: m.week.days.filter(d => d.house === top.house).map(d => T.fmt(d.at, m.zone, { weekday: 'short' })).join(' and '), say: X.MOON_AREA[top.house][i][0] };
 }
 export const nextEvent = m => m.month.events.find(e => e.date > m.now && (e.big || e.kind !== 'move'));
 export const evRow = (m, e) => `<li class="${e.big ? 'big' : ''}"><time>${T.wdm(e.date, m.zone)}</time><div><b>${e.title}</b> ${tag(e.area)}<p>${e.text}</p></div></li>`;
@@ -76,7 +82,7 @@ export const calendar = m => {
 export const levelKey = `<p class="key"><i class="open"></i>Push <i class="steady"></i>Regular <i class="gentle"></i>Rest</p>`;
 export const dayEvents = (m, d) => m.month.events.filter(e => e.date >= d.start && e.date < d.end);
 /** One tapped day, short. */
-export const dayInfo = (m, i) => { const d = m.month.days[i]; return `<h3>${T.wdm(d.at, m.zone)}</h3><p>${pill(d.level)} <b>${d.text.t}</b></p><p>${d.text.eg}</p><p><b>Number ${d.num.day}.</b> ${X.NUM[d.num.day].day}</p>${dayEvents(m, d).map(e => `<p><span class="hl">${e.title}</span> ${e.text}</p>`).join('')}`; };
+export const dayInfo = (m, i) => { const d = m.month.days[i]; return `<h3>${T.wdm(d.at, m.zone)}</h3><p>${pill(d.level)} <b>${d.text.t}</b></p><p><b>For example:</b> ${d.text.eg}</p><p><b>Number ${d.num.day}.</b> ${X.NUM[d.num.day].day}</p>${dayEvents(m, d).map(e => `<p><span class="hl">${e.title}</span> ${e.text}</p>`).join('')}`; };
 export function pickDay(root, m, i) { root.querySelector('.dayinfo').innerHTML = dayInfo(m, i); root.querySelectorAll('[data-day]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.day === i)); }
 
 /** What the sky switches on in this design now, in plain words. */

@@ -16,11 +16,13 @@ function valid(p) {
   return !p.c || (Array.isArray(p.c) && okNum(p.c[1], 66) && okNum(p.c[2], 180));
 }
 export function load() {
-  const fromLink = decode(location.hash.replace(/^#(k=)?/, ''));
+  const fromLink = decode(location.hash.replace(/^#(k=)?/, '').split('&')[0]);
   if (fromLink) { try { localStorage.setItem(STORE, encode(fromLink)); } catch {} return fromLink; }
   try { return decode(localStorage.getItem(STORE) || ''); } catch { return null; }
 }
 export const link = (p, path = '') => new URL(path, new URL(document.body.dataset.root || './', location.href)).href.split(/[?#]/)[0] + '#k=' + encode(p);
+/** Where a widget's "Open my hub" goes. A link can name a private hub inside Claude with &h=. */
+export const home = p => { const h = /&h=([A-Za-z0-9]+)$/.exec(location.hash); return h ? `https://claude.ai/artifact/${h[1]}` : link(p); };
 export const forget = () => { try { localStorage.removeItem(STORE); } catch {} };
 export const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 export const theme = () => { const t = new URLSearchParams(location.search).get('theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; };
