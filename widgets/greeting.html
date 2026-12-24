@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Greeting</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,400&family=Sora:wght@400;600&display=swap"><link rel="stylesheet" href="../css/brand-widgets.css">
+</head>
+<body><main class="card deep">
+<div class="serif"><span id="hello"></span>, <input class="name" id="name" placeholder="your name" maxlength="24" aria-label="Your name"></div>
+<div class="big" id="time"></div>
+<div class="small" id="date"></div>
+<p class="serif line" id="quote"></p>
+<label class="field"><span>Today</span><input id="intent" placeholder="One thing to do" maxlength="80"></label>
+<div class="saved" id="saved" role="status"></div>
+</main>
+<script type="module">
+import { $, param, remember } from '../js/brand-widgets.js';
+const LINES = ['Pick one thing and start there.', 'Ten minutes on it counts.', 'Missed a day? Start again today.', 'Drink some water before the next task.', 'Do the hard thing while you have energy.', 'Rest is allowed before everything is done.', 'Write it down so you can stop holding it.', 'Finish one thing before opening another.', 'A small step today still moves it.', 'You can change the plan.', 'Reply later. Finish this first.', 'Good enough is ready to share.', 'Eat something, then decide.', 'Say no to one thing today.', 'Go outside for five minutes.', 'Look at what you already did this week.', 'Leave space between two plans.', 'Ask for help with the part that is stuck.', 'Set a timer and begin.', 'Tomorrow can hold the rest.', 'Put your phone in another room.', 'Tidy one corner, then stop.', 'Slow is still forward.'];
+const pad = n => String(n).padStart(2, '0');
+const dayKey = () => { const n = new Date(); return `lsu-today-${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`; };
+const name = $('name'), intent = $('intent');
+const fit = () => {
+  if (CSS.supports('field-sizing', 'content')) return;
+  name.style.width = Math.max(3, (name.value || name.placeholder).length + 0.5) + 'ch'; };
+remember(name, () => 'lsu-name', param('name').slice(0, 24));
+remember(intent, dayKey);
+name.addEventListener('input', fit); fit();
+let shown = dayKey();
+function tick() {
+  const n = new Date(), h = n.getHours();
+  // a page left open overnight starts the new day with an empty line
+  if (dayKey() !== shown) { shown = dayKey(); intent.value = ''; }
+  $('hello').textContent = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  $('time').textContent = `${h % 12 || 12}:${pad(n.getMinutes())} ${h < 12 ? 'am' : 'pm'}`;
+  $('date').textContent = n.toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
+  const day = Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(n.getFullYear(), 0, 0)) / 864e5);
+  $('quote').textContent = LINES[day % LINES.length];
+}
+tick(); setInterval(tick, 5000);
+</script></body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Year progress</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,400&family=Sora:wght@400;600&display=swap"><link rel="stylesheet" href="../css/brand-widgets.css">
+</head>
+<body><main class="card">
+<div class="serif" id="kicker"></div>
+<div class="big" id="big"></div>
+<div class="small" id="sub"></div>
+<div class="months" id="months"></div>
+<label class="field"><span>My word</span><input id="word" placeholder="Calm, brave..." maxlength="30"></label>
+<div class="saved" id="saved" role="status"></div>
+</main>
+<script type="module">
+import { $, remember } from '../js/brand-widgets.js';
+const Y = 2027, DAY = 864e5;
+remember($('word'), () => 'lsu-word-' + Y);
+const utc = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); // whole days, safe across daylight saving
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+function draw() {
+  const n = new Date(), start = Date.UTC(Y, 0, 1), end = Date.UTC(Y + 1, 0, 1), now = utc(n), total = (end - start) / DAY;
+  const set = (k, b, i, s) => { $('kicker').textContent = k; $('big').innerHTML = `${b} <i>${i}</i>`; $('sub').textContent = s; };
+  $('months').innerHTML = [...'JFMAMJJASOND'].map((m, i) => {
+    const a = Date.UTC(Y, i, 1), b = Date.UTC(Y, i + 1, 1), f = Math.min(1, Math.max(0, (now + DAY - a) / (b - a)));
+    return `<div><i><b style="width:${(f * 100).toFixed(1)}%"></b></i>${m}</div>`;
+  }).join('');
+  if (now < start) { const left = (start - now) / DAY; return set('Counting down', left, `day${left === 1 ? '' : 's'} to ${Y}`, 'Pick your word before the year starts.'); }
+  if (now >= end) return set(`${Y} is complete`, '100%', 'done', 'Write down three things you are proud of.');
+  const d = (now - start) / DAY + 1, left = total - d;
+  set(`${Y} so far`, Math.floor(d / total * 100) + '%', 'done', `Day ${d} of ${total}, ${left >= 14 ? plural(Math.floor(left / 7), 'week') : plural(left, 'day')} left`);
+}
+draw(); setInterval(draw, 60000);
+</script></body>
+</html>
