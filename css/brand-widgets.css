@@ -36,3 +36,11 @@ header .serif{font-size:17px}header .small{margin-top:6px}
 .bar{height:12px;margin-top:14px;border-radius:6px;background:var(--lilac);overflow:hidden}.bar i{display:block;height:100%;border-radius:6px;background:var(--violet)}
 .hub{display:inline-block;align-self:center;margin-top:12px;padding:4px 8px;font-size:12px;color:var(--violet)}
 :focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+
+/* side by side, chosen by js/fit.js in wide, short boxes */
+.wide{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:28px;align-content:center;align-items:center;padding:20px 28px}
+.wide>*{grid-column:2}.wide>header{grid-column:1;grid-row:1/span 12}.wide>.hub{justify-self:center}
+.wide>header+*{margin-top:0}
+[data-widget=month] .wide{grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-widget=month] .wide>*{grid-column:1}[data-widget=month] .wide>header{grid-row:auto}[data-widget=month] .wide>header+*{margin-top:14px}
+[data-widget=month] .wide>.dayinfo{grid-column:2;grid-row:1/span 6}
