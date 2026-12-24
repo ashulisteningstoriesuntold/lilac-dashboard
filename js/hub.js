@@ -130,7 +130,7 @@ function start(p) {
   const showSaved = () => {
     const done = store.get(dayKey)?.done || [];
     app.querySelectorAll('[data-tick]').forEach(x => x.checked = done.includes(x.dataset.tick));
-    app.querySelectorAll('[data-moon]').forEach(x => x.querySelectorAll('[data-feel],[data-maha]').forEach(b => b.setAttribute('aria-pressed', store.get(x.dataset.moon)?.feel === +b.dataset.feel)));
+    app.querySelectorAll('[data-moon]').forEach(x => x.querySelectorAll('[data-feel]').forEach(b => b.setAttribute('aria-pressed', store.get(x.dataset.moon)?.feel === +b.dataset.feel)));
   };
   start.saved = showSaved; showSaved(); mountAsk(m);
   app.onchange = e => { if (e.target.dataset.tick) store.set(dayKey, { done: [...app.querySelectorAll('[data-tick]:checked')].map(x => x.dataset.tick) }); };
