@@ -1,14 +1,9 @@
-/* Listening Stories Untold look, used by greeting.html */
-:root{--violet:#352D5E;--lilac:#D4C8EB;--black:#1A1A1A;--white:#FCFCFC}
+/* Listening Stories Untold look, used by every widget page */
+:root{--violet:#352D5E;--lilac:#D4C8EB;--black:#1A1A1A;--white:#FCFCFC;--pale:#F1EDF9}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:transparent}
 body{font:400 14px/1.5 Sora,system-ui,sans-serif;display:flex}
-.card{--ink:var(--violet);--text:var(--black);--field:rgba(212,200,235,.55);--bg:#EEEAF6;
-  width:100%;min-height:100%;height:max-content;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:20px 18px;border-radius:24px;background:var(--bg);color:var(--text)}
-.card.deep{--ink:var(--lilac);--text:var(--white);--field:rgba(212,200,235,.16);--bg:var(--violet)}
-@media (prefers-color-scheme:dark){.card:not(.deep){--ink:var(--lilac);--text:var(--white);--field:rgba(212,200,235,.14);--bg:#28224A}
-  /* fill behind the corners, which a dark page would otherwise show as white */
-  html{background:#28224A}html:has(.deep){background:var(--violet)}}
+.card{width:100%;min-height:100%;height:max-content;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:20px 18px;border-radius:24px;background:var(--pale);color:var(--black);--ink:var(--violet);--text:var(--black);--field:rgba(212,200,235,.6)}
 .serif,.big{font-family:"Playfair Display",Georgia,serif}
 .serif{font-style:italic;font-size:20px;line-height:1.35;color:var(--ink)}
 .big{font-size:46px;line-height:1.15;font-weight:500;margin:4px 0;font-variant-numeric:lining-nums}
@@ -22,8 +17,37 @@ body{font:400 14px/1.5 Sora,system-ui,sans-serif;display:flex}
 input::placeholder{color:inherit;opacity:.75}
 input:focus{outline:0}.name:focus-visible{border-bottom:2px solid}.field:focus-within{box-shadow:0 0 0 2px var(--ink)}
 .saved{font-size:12px;height:18px;margin:4px 0 -10px;color:var(--ink)}
-.weather{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(212,200,235,.3);text-align:left}
+.weather{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--lilac);text-align:left}
 .weather[hidden]{display:none}
 .weather svg{width:40px;height:40px;flex:none;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .weather .temp{flex:none;font:500 30px/1 "Playfair Display",Georgia,serif;font-variant-numeric:lining-nums}
 .weather p{margin:0;font-size:13px}.weather a{color:var(--ink);font-size:12px}
+
+/* astrology, numerology and human design */
+.info p,.info h1{margin:0}
+h1{font:500 30px/1.15 "Playfair Display",Georgia,serif;font-variant-numeric:lining-nums;color:var(--violet);text-wrap:balance}
+header .serif{font-size:17px}header .small{margin-top:6px}
+.mi{display:block;margin:0 auto 8px}.moon-dark{fill:var(--violet)}.moon-lit{fill:var(--white)}.mi{overflow:visible;filter:drop-shadow(0 0 8px #B9A6E0)}.moon-dark{stroke:var(--violet);stroke-width:2.5}
+.info .mid{margin-top:12px}.pill{display:inline-block;border-radius:24px;padding:4px 16px;font-weight:600;font-size:13px}
+.open{background:var(--violet);color:var(--white)}.steady{background:var(--lilac);color:var(--violet)}.gentle{background:var(--white);color:var(--violet);box-shadow:inset 0 0 0 1.5px var(--lilac)}
+.info .note{margin-top:12px;font-size:14px}
+.rows,.plain{list-style:none;margin:14px 0 0;padding:0;text-align:left;font-size:13px}
+.rows li{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--lilac)}
+.rows b,.next b,.note b,.rows strong{font-weight:600;color:var(--violet)}em{font-style:normal;color:#5B5570}
+.plain li{padding:10px 0;border-top:1px solid var(--lilac)}.plain .meta{color:#5B5570;font-size:12px}
+.info .next{margin-top:10px;padding:10px 16px;border-radius:20px;background:var(--field);text-align:left;font-size:13px}
+.rows+.next,.plain+.next{margin-top:4px}
+.hl{font-weight:600;color:var(--violet)}.tag{font-weight:600}
+.chips{display:flex;gap:8px;margin-top:14px}.chips span{flex:1;padding:8px;border-radius:20px;background:var(--field)}.chips span:first-child{background:var(--violet);color:var(--white)}
+.chips small{display:block;font-size:12px}.chips b{font:500 28px/1.1 "Playfair Display",Georgia,serif;font-variant-numeric:lining-nums}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px}.wk>span{padding:6px 0 4px;border-radius:16px}.wk .now{background:var(--white)}
+.wk small{display:block;font-size:12px;min-height:18px}.wk b{display:grid;place-items:center;width:34px;height:34px;margin:2px auto;border-radius:50%;font-weight:600}.wk .mi{margin:2px auto 0}
+.info .key{margin-top:8px;font-size:12px}.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 5px 0 10px;vertical-align:-1px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px}.cal small{font-size:12px}
+.cal button{position:relative;height:40px;padding:0;border:0;border-radius:14px;font:600 14px Sora,sans-serif;cursor:pointer}
+.cal em{color:inherit;position:absolute;bottom:5px;left:calc(50% - 2.5px);width:5px;height:5px;border-radius:50%;background:currentColor}
+.cal [aria-pressed=true]{outline:2px solid var(--black);outline-offset:1px}
+.dayinfo{margin-top:12px;padding:14px 16px;border-radius:20px;background:var(--white);text-align:left;font-size:13px}.dayinfo h3{margin:0 0 8px;font:500 19px/1.2 "Playfair Display",Georgia,serif;font-variant-numeric:lining-nums;color:var(--violet)}.info .dayinfo p{margin-bottom:8px}.info .dayinfo p:last-child{margin:0}
+.bar{height:12px;margin-top:14px;border-radius:6px;background:var(--lilac);overflow:hidden}.bar i{display:block;height:100%;border-radius:6px;background:var(--violet)}
+.hub{display:inline-block;align-self:center;margin-top:12px;padding:4px 8px;font-size:12px;color:var(--violet)}
+:focus-visible{outline:2px solid var(--violet);outline-offset:2px}

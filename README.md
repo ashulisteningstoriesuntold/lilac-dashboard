@@ -10,7 +10,7 @@ A personal page for Vedic astrology, numerology and human design, with small wid
 - To change any wording, edit `js/text.js`.
 - `npm start` serves it locally, `npm test` checks the calculations against Swiss Ephemeris values.
 
-Add `?theme=dark` or `?theme=light` before the `#` in a widget link to fix its colours.
+The Notion widgets use their own look, in `css/brand-widgets.css`. It is always light.
 
 Methods: Lahiri ayanamsa, whole sign houses, mean node, Vimshottari dasha with 365.25-day years. Human design uses the true node. Personal years start on 1 January.
 
