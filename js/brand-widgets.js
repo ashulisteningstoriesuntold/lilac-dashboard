@@ -1,4 +1,4 @@
-// Shared by the greeting and year progress widgets. Text you type is saved only in this browser.
+// Helpers for the greeting widget. Text you type is saved only in this browser.
 export const $ = id => document.getElementById(id);
 export const param = k => new URLSearchParams(location.search).get(k) || '';
 let timer;
