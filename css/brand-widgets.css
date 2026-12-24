@@ -17,11 +17,12 @@ body{font:400 14px/1.5 Sora,system-ui,sans-serif;display:flex}
 input::placeholder{color:inherit;opacity:.75}
 input:focus{outline:0}.name:focus-visible{border-bottom:2px solid}.field:focus-within{box-shadow:0 0 0 2px var(--ink)}
 .saved{font-size:12px;height:18px;margin:4px 0 -10px;color:var(--ink)}
-.weather{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--lilac);text-align:left}
+.weather{display:grid;grid-template-columns:1fr 1.35fr;gap:8px 14px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--lilac)}
 .weather[hidden]{display:none}
-.weather svg{width:40px;height:40px;flex:none;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.weather .temp{flex:none;font:500 30px/1 "Playfair Display",Georgia,serif;font-variant-numeric:lining-nums}
-.weather p{margin:0;font-size:13px}.weather a{color:var(--ink);font-size:12px}
+.weather svg{width:36px;height:36px;vertical-align:middle;margin-right:8px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.weather .temp{font:500 32px/1 "Playfair Display",Georgia,serif;font-variant-numeric:lining-nums;vertical-align:middle}
+.weather p{margin:4px 0 0;font-size:13px}.weather a{grid-column:1/-1;color:var(--ink);font-size:12px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;padding-left:14px;border-left:1px solid var(--lilac);text-align:left}dt{font-weight:600;color:var(--ink)}dd{margin:0}
 
 /* astrology, numerology and human design */
 .info p,.info h1{margin:0}
