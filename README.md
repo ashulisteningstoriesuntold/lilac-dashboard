@@ -3,6 +3,8 @@
 A personal page for Vedic astrology, numerology and human design, with small widgets for Notion.
 
 - `index.html` is the hub. `widgets/` holds one small page per widget.
+- `js/personal.js` is empty here on purpose. Personal notes never go in this repository.
+- `js/ask.js` is a chat that only works when the page is opened inside Claude.
 - Everything is calculated in the browser. Nothing is sent anywhere.
 - **No birth details belong in this repository.** They travel in the part of the link after `#`, which browsers do not send to the website. Anyone who has a full link can read them, so share links with care.
 - To change any wording, edit `js/text.js`.

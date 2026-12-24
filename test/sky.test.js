@@ -5,7 +5,7 @@ import * as S from '../js/sky.js';
 import { fromLocal } from '../js/time.js';
 import { mahadashas, natal, dashaAt, antardashas } from '../js/chart.js';
 import { humanDesign, CHANNELS, CENTRES } from '../js/design.js';
-import { cycles, core } from '../js/numerology.js';
+import { cycles, core, sums } from '../js/numerology.js';
 import * as P from '../js/profile.js';
 import * as G from '../js/guidance.js';
 
@@ -54,6 +54,21 @@ test('link round trip, and bad links are refused', () => {
 test('a month of guidance has text for every day', () => {
   const m = G.span(natal(demo), demo, new Date('2027-01-01T00:00Z'), 'Australia/Melbourne', 30);
   assert.equal(m.days.length, 30);
-  assert.ok(m.days.every(d => d.text.t && d.tara.n && d.vara));
-  assert.ok(m.events.some(e => e.title === 'Mars turns retrograde'));
+  assert.ok(m.days.every(d => d.text.t && d.tara.n && d.vara && d.text.eg && d.text.menu.length));
+  assert.ok(m.events.some(e => e.title === 'Mars goes retrograde'));
+});
+test('the working shown for numerology ends in the number used, for every day of a year', () => {
+  for (const birth of ['1990-01-15', '1988-12-29', '2000-07-04']) for (let i = 0; i < 366; i++) {
+    const t = new Date(Date.UTC(2028, 0, 1 + i)), on = { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }, p = { ...demo, d: birth }, c = cycles(p, on), s = sums(p, on);
+    for (const k of ['year', 'month', 'day']) {
+      assert.equal(+s[k].match(/(\d+)$/)[1], c[k]);
+      for (const step of s[k].split(', then ')) if (step.includes('=')) { const [a, b] = step.split(' = '); assert.equal(a.split(' + ').reduce((x, y) => x + +y, 0), +b); }
+    }
+  }
+});
+test('new and full Moons are read against the chart', () => {
+  const c = natal(demo), list = G.moons(c, humanDesign(demo), new Date('2027-01-01T00:00Z'), new Date('2028-01-01T00:00Z'));
+  assert.ok(list.length >= 24 && list.length <= 26);
+  assert.ok(list.every(e => e.text.full && e.house >= 1 && e.house <= 12 && e.near.every(x => x.orb <= 7)));
+  assert.equal(list.find(e => e.kind === 'full').date.toISOString().slice(0, 13), '2027-01-22T12');
 });
