@@ -44,6 +44,7 @@ test('human design tables are complete', () => {
 test('numerology', () => {
   assert.equal(core(demo).mulank, 6);
   assert.equal(core(demo).life, 8);
+  assert.equal(core(demo).name.n, 5); // 20 + 30 = 50
   assert.deepEqual(cycles(demo, { y: 2027, m: 1, d: 1 }), { year: 9, month: 1, day: 2, universal: 4 });
 });
 test('link round trip, and bad links are refused', () => {

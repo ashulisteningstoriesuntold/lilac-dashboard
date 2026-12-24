@@ -8,6 +8,7 @@ import { antardashas, mahadashas, LORDS } from './chart.js';
 import { wheel, north, bodygraph } from './draw.js';
 import { WIDGETS, widgetHTML } from './widgets.js';
 import { cycles } from './numerology.js';
+import { gateAt } from './design.js';
 import * as store from './store.js';
 import { askHTML, mountAsk } from './ask.js';
 
@@ -35,27 +36,24 @@ function setup(p = {}) {
 }
 
 const band = (id, title, body, cls = '') => `<section class="band ${cls}" id="${id}"><div class="in"><h2>${title}</h2>${body}</div></section>`;
-const { what, ME } = V;
+const { what, ME, low } = V;
 
 function today(m) {
-  const d = m.today, now = S.GRAHAS.map(b => ({ body: b, lon: S.sidereal(b, m.now) })), n = d.num, t = X.NUM[n.day], sun = m.sky.now.Sun;
-  const br = m.sky.bridged.slice(0, 2), next = m.moons[0], dt = X.HD_TYPE[m.hd.type];
-  return `<section class="band lilac hero" id="today"><div class="in"><div class="say"><p class="hi">${esc(m.p.n || 'Hello')}, ${T.fmt(m.now, m.zone, { weekday: 'long', day: 'numeric', month: 'long' })}</p><h1>${d.text.t}</h1><div class="lv">${V.pill(d.level)}${what('level')}</div><p>${X.LEVEL_MEANS[d.level]}</p><p class="lead">${d.text.s}</p><p><b>For example:</b> ${d.text.eg}</p><p><b>Better to skip:</b> ${d.text.mind}.</p>${m.moons[0].date < d.end ? `<p><b>${next.kind === 'new' ? 'New' : 'Full'} Moon today, at ${T.time(next.date, m.zone)}.</b> ${next.level}. <button class="linky" data-go="moon">See what it means</button></p>` : ''}<p><button data-go="ask">Ask Claude about today</button></p></div><figure>${wheel(m.chart, now, d.tithi.angle)}<figcaption>Outer ring: planets now. Inner ring: your birth planets. Middle: tonight's Moon.</figcaption></figure></div></section>
-  <section class="band"><div class="in"><h2>You are in your ${V.rightNow(m).map(r => r.lord).join(', ').replace(/, ([^,]*)$/, ' and $1')} ${what('dasha')}</h2><div class="three">${V.rightNow(m).map(r => `<article class="card"><p class="meta">${r.size}, until ${r.until}</p><h3>${r.lord} stands for ${r.stands}</h3><p>${r.note}</p><p><b>What helps:</b> ${r.tip}</p></article>`).join('')}</div></div></section>
-  <section class="band tint"><div class="in"><h2>Pick one, or none</h2><p>Small things that suit today. This is a menu, not a to-do list.</p><div class="menu" id="menu">${V.menu(m).map(x => `<label class="tick"><input type="checkbox" data-tick="${esc(x)}"> ${esc(x)}</label>`).join('')}</div></div></section>
+  const d = m.today, now = S.GRAHAS.map(b => ({ body: b, lon: S.sidereal(b, m.now) })), n = d.num, t = X.NUM[n.day], sun = m.sky.now.Sun, next = m.moons[0], on = V.designNow(m);
+  return `<section class="band lilac hero" id="today"><div class="in"><div class="say"><p class="hi">${esc(m.p.n || 'Hello')}, ${T.fmt(m.now, m.zone, { weekday: 'long', day: 'numeric', month: 'long' })}</p><h1>${d.text.t}</h1><div class="lv">${V.pill(d.level)}${what('level')}</div><p>${X.LEVEL_MEANS[d.level]}</p><p class="lead">${d.text.s}</p><p><b>For example:</b> ${d.text.eg}</p>${next.date < d.end ? `<p><span class="hl">${next.kind === 'new' ? 'New' : 'Full'} Moon today, at ${T.time(next.date, m.zone)}</span> ${next.level}. <button class="linky" data-go="moon">See what it means</button></p>` : ''}<p><button data-go="ask">Ask Claude about today</button></p></div><figure>${wheel(m.chart, now, d.tithi.angle)}<figcaption>Outer ring: planets now. Inner ring: your birth planets. Middle: tonight's Moon.</figcaption></figure></div></section>
+  <section class="band" id="menu"><div class="in"><h2>Today, by area</h2><p>The tick boxes are optional. Pick one, or none.</p>${V.areas(i => V.dayArea(m, i))}</div></section>
+  <section class="band tint"><div class="in"><h2>You are in your ${V.rightNow(m).map(r => r.lord).join(', ').replace(/, ([^,]*)$/, ' and $1')} ${what('dasha')}</h2><div class="three">${V.rightNow(m).map(r => `<article class="card"><p class="meta">${r.size}, until ${r.until}</p><h3>${r.lord}: ${r.stands}</h3><p>${V.rich(r.note)}</p><p><b>What helps:</b> ${r.tip}</p></article>`).join('')}</div></div></section>
   <section class="band"><div class="in three"><article><h3>Astrology today</h3>${V.astroFacts(m)}</article>
-  <article><h3>Numerology today</h3><p><span class="bignum">${n.day}</span></p><p><b>${t.day}</b></p><p>${n.day} is called ${t.n.toLowerCase()}: ${t.is.charAt(0).toLowerCase() + t.is.slice(1)}</p><p><b>Better to skip:</b> ${t.mind}.</p><h3>How we got ${n.day}</h3>${V.numSums(m)}<p class="meta">Birth day and month plus this year, then add the month, then the date. Keep adding until one digit is left.</p><p><b>This month is ${V.a(n.month)}.</b> ${X.NUM[n.month].month}</p></article>
-  <article><h3>Human design today</h3><p><b>${dt.day}</b></p><p>The Sun is in gate ${sun.gate}, <b>${X.GATE[sun.gate].toLowerCase()}</b>. That is the theme for everyone for about six days.${m.hd.gates.has(sun.gate) ? ' It is one of your own gates, so it should feel familiar.' : ''}</p>${br.length ? `<p>Today's sky also switches on something you do not have all the time:</p><ul class="plain">${br.map(b => `<li><b>${X.CHANNEL[[b.yours, b.sky].join()] || X.CHANNEL[[b.sky, b.yours].join()]}.</b> ${X.CHANNEL_SAY[[b.yours, b.sky].join()] || X.CHANNEL_SAY[[b.sky, b.yours].join()]}</li>`).join('')}</ul>` : ''}<h3>Next big Moon</h3><p>${V.moonIcon(next.kind === 'new' ? 0 : 180, 40)}<b>${V.daysTo(m, next.date)}: ${V.moonName(next)}.</b> ${next.level}. <button class="linky" data-go="moon">See what it means</button></p></article></div></section>`;
+  <article><h3>Numerology today</h3><p><span class="bignum">${n.day}</span></p><p><span class="hl">${t.day}</span></p><p>${n.day} is called ${t.n.toLowerCase()}: ${low(t.is)}</p><p><b>Better to skip:</b> ${t.mind}.</p>${V.numTrio(n)}<p><b>This month is ${V.a(n.month)}.</b> ${X.NUM[n.month].month}</p>${V.numSums(m)}</article>
+  <article><h3>Human design today</h3><p>${X.HD_TYPE[m.hd.type].day}</p>${on ? `<p><b>The sky is adding something to you:</b></p><ul class="plain">${on}</ul>` : ''}<p>The Sun is in gate ${sun.gate}, <b>${low(X.GATE[sun.gate])}</b>. That is the theme for everyone for about six days.${m.hd.gates.has(sun.gate) ? ' It is one of your own gates, so it should feel familiar.' : ''}</p></article></div></section>`;
 }
-const week = m => band('week', 'What to expect this week', `<div class="days">${m.week.days.map((d, i) => { const e = m.moons.find(x => x.date >= d.start && x.date < d.end); return `<article><h3>${T.fmt(d.at, m.zone, { weekday: 'short', day: 'numeric' })}</h3>${V.pill(d.level)}<p><b>${d.text.t}</b></p><p>${i && m.week.days[i - 1].house === d.house ? `You could: ${d.text.menu[0].charAt(0).toLowerCase() + d.text.menu[0].slice(1)}.` : d.text.eg}</p>${e ? `<p><b>${e.kind === 'new' ? 'New' : 'Full'} Moon.</b> ${e.level}.</p>` : ''}<p class="meta">Number ${d.num.day}. ${X.NUM[d.num.day].day}</p></article>`; }).join('')}</div>${m.week.events.length ? `<ul class="ev">${m.week.events.map(e => V.evRow(m, e)).join('')}</ul>` : ''}`, 'tint');
+const week = m => band('week', 'What to expect this week', `<div class="days">${m.week.days.map((d, i) => { const e = m.moons.find(x => x.date >= d.start && x.date < d.end), g = gateAt(S.tropical('Sun', d.at)).gate, again = i && m.week.days[i - 1].house === d.house; return `<article><h3>${T.fmt(d.at, m.zone, { weekday: 'short', day: 'numeric' })}</h3>${V.pill(d.level)}<p class="dn"><b class="bignum">${d.num.day}</b>${low(X.NUM[d.num.day].n.replace('The ', ''))} day</p><p class="meta">Sky</p><p>Moon in ${X.SIGNS[d.sign]}${V.dayEvents(m, d).map(x => `<br><span class="hl">${x.title}</span>`).join('')}${e ? `<br>${e.level}` : ''}</p><p class="meta">Human design</p><p>Gate ${g}, ${low(X.GATE[g])}</p><p class="meta">What it means</p><p><b>${d.text.t}.</b> ${again ? X.NUM_EG[d.num.day] : d.text.eg}</p></article>`; }).join('')}</div>`, 'tint');
 function month(m) {
-  const pad = (m.month.days[0].parts.wd + 6) % 7, mark = d => m.month.events.some(e => e.date >= d.start && e.date < d.end);
-  return band('month', 'The month ahead', `<div class="two"><div><div class="cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<small>${x}</small>`).join('')}${'<i></i>'.repeat(pad)}${m.month.days.map((d, i) => `<button data-day="${i}" class="${d.level}" aria-label="${T.wdm(d.at, m.zone)}, ${X.LEVEL[d.level]}">${d.parts.d}${mark(d) ? '<em></em>' : ''}</button>`).join('')}</div><p class="key"><i class="open"></i>Easy: things flow <i class="steady"></i>Normal <i class="gentle"></i>Slow: do less. A dot means something changes in the sky. Tap a day.</p><div id="dayinfo" aria-live="polite"></div></div>
-  <div><p class="lead"><b>Easiest days:</b> ${V.bestDays(m, m.month)}</p><p>Good for a launch, a post you care about or a talk you have been putting off.</p><h3>Heads up</h3><ul class="plain">${V.headsUp(m, m.month).map(x => `<li>${x}</li>`).join('')}</ul></div></div>
-  <h3>In the sky this month</h3><ul class="ev cols">${m.month.events.map(e => V.evRow(m, e)).join('')}</ul>
-  <h3>The slow planets: what the bigger season is about</h3><div class="three">${m.slow.map(s => `<article class="card"><h3>${s.body} in ${X.SIGNS[s.sign]}</h3><p><b>${s.body} stands for ${X.PLANET[s.body]}.</b></p><p>${ME.slow?.[s.body] || s.text}</p><p>${X.DOES[s.body]} ${X.HOUSE[s.house]}. For example: ${X.HOUSE_EG[s.house]}.</p>${s.until ? `<p class="meta">Here until ${V.until(m, s.until)}${s.retro ? '. Retrograde now, which means slower and good for going back over things' : ''}.</p>` : ''}</article>`).join('')}</div>`);
+  return band('month', 'The month ahead', `<div class="two"><div>${V.calendar(m)}${V.levelKey}<p class="meta">How much effort a day takes. <b>Push:</b> start, launch, ask. <b>Regular:</b> normal routine. <b>Rest:</b> do what you must. A dot means something changes in the sky. ${what('level')}</p><div class="dayinfo" aria-live="polite"></div></div>
+  <div><p class="lead"><span class="hl">Your push days</span> ${V.bestDays(m, m.month)}</p><p>Good for a launch, a post you care about or a talk you have been putting off.</p><h3>Heads up</h3><ul class="plain">${V.headsUp(m, m.month).map(x => `<li><span class="hl">${x.title}</span><p>${x.why}</p>${x.good ? `<p><b>Good for:</b> ${x.good}.<br><b>Skip:</b> ${x.skip}.</p>` : ''}</li>`).join('')}</ul></div></div>
+  <h3>This month, by area</h3>${V.areas(i => { const ev = m.month.events.filter(e => e.area === i); const sl = m.slow.filter(s => X.areaOf(s.house) === i).map(s => `<p><b class="meta">Until ${T.my(s.until || m.now, m.zone)}</b><br><b>${s.body} is here.</b> ${X.PULL[s.body]}</p>`).join(''); return ev.length || sl ? sl + ev.map(e => `<p><b class="meta">${T.wdm(e.date, m.zone)}</b><br><span class="hl">${e.title}</span><br>${e.short || e.text}</p>`).join('') : '<p>Nothing new in the sky here. Carry on as you are.</p>'; })}
+  <h3>The bigger season</h3><p class="meta">Slow planets stay for a long time, so these themes last longer than a month.</p><div class="three">${m.slow.map(s => `<article class="card"><p>${V.tag(X.areaOf(s.house))}</p><h3>${s.body}: ${X.PLANET[s.body]}</h3><p>${V.rich(ME.slow?.[s.body] || s.text)}</p><p><b>Where:</b> ${low(X.DOES[s.body])} ${X.HOUSE[s.house]}.</p><p><b>For example:</b> ${X.HOUSE_EG[s.house]}.</p>${s.until ? `<p class="meta">In ${X.SIGNS[s.sign]} until ${V.until(m, s.until)}${s.retro ? '. Retrograde now, which means slower and good for going back over things' : ''}.</p>` : ''}</article>`).join('')}</div>`);
 }
-const dayInfo = (m, i) => { const d = m.month.days[i], ev = m.month.events.filter(e => e.date >= d.start && e.date < d.end); return `<h3>${T.wdm(d.at, m.zone)}: ${d.text.t}</h3><p>${d.text.s} For example: ${d.text.eg}</p><p><b>Better to skip:</b> ${d.text.mind}.</p><p><b>Number ${d.num.day}.</b> ${X.NUM[d.num.day].day} <b>Star.</b> ${d.tara.t}</p>${ev.map(e => `<p><b>${e.title}.</b> ${e.text}</p>`).join('')}`; };
 
 const when = (m, e) => `${T.wdm(e.date, m.zone)}, ${T.time(e.date, m.zone)}`;
 const feel = e => { const v = store.get(V.moonKey(e))?.feel; return `<div class="feel" data-moon="${V.moonKey(e)}"><span>How did it feel? Optional.</span>${X.FEEL.map((f, i) => `<button data-feel="${i}" aria-pressed="${v === i}">${f}</button>`).join('')}</div>`; };
@@ -69,13 +67,18 @@ function moonBand(m) {
 }
 const ask = () => band('ask', 'Ask Claude', askHTML(), 'lilac');
 
-function periods(m) {
-  const all = mahadashas(m.chart), { maha } = m.dasha, born = m.chart.at, y0 = +born, y1 = +new Date(+born + 100 * 365.25 * S.DAY);
-  return band('periods', `Your mahadasha ${what('dasha')}`, `<div class="life">${all.filter(a => +a.start < y1).map(a => { const s = Math.max(+a.start, y0), e = Math.min(+a.end, y1); return `<span class="${+a.start === +maha.start ? 'on' : ''}" style="flex:${(e - s) / (y1 - y0)}" title="${a.lord}"><b>${a.lord}</b>${T.fmt(new Date(s), m.zone, { year: 'numeric' })}</span>`; }).join('')}</div>
-  <p class="lead">You are in the ${maha.lord} chapter (${T.my(maha.start, m.zone)} to ${T.my(maha.end, m.zone)}). ${maha.lord} stands for ${X.PLANET[maha.lord]}. ${G.dashaReading(m.chart, maha.lord)}</p>
-  <h3>The parts of your ${maha.lord} chapter</h3><ul class="ants">${antardashas(maha).map(a => { const on = a.start <= m.now && a.end > m.now; return `<li class="${a.end < m.now ? 'past' : on ? 'on' : ''}"><b>${a.lord}</b><span>${T.my(a.start, m.zone)} to ${T.my(a.end, m.zone)}</span><p>${ME.dasha?.[`${maha.lord}/${a.lord}`] || X.DASHA[a.lord]}</p></li>`; }).join('')}</ul>
-  ${ME.year ? `<h3>${ME.year.title}</h3><p>${ME.year.note}</p><div class="three">${ME.year.points.map(([h, t]) => `<article class="card"><h3>${h}</h3><p>${t}</p></article>`).join('')}</div>` : ''}`, 'tint');
+let maha = null; // start time of the mahadasha being read
+const span = (m, a, b) => `${T.my(a, m.zone)} to ${T.my(b, m.zone)}`;
+const lords = (l, extra = '') => `<ul class="plain">${X.AREAS.map((a, i) => `<li><b>${a}:</b> ${X.DASHA_AREA[l][i]}</li>`).join('')}</ul>${extra}`;
+function periodBody(m) {
+  const all = mahadashas(m.chart), y0 = +m.chart.at, y1 = y0 + 100 * 365.25 * S.DAY, cur = m.dasha.maha, sel = all.find(a => +a.start === (maha ?? +cur.start)), age = d => Math.floor((d - y0) / (365.25 * S.DAY)), from = new Date(Math.max(+sel.start, y0));
+  const parts = antardashas(sel).filter(a => a.end > m.chart.at), state = a => a.end < m.now ? 'past' : a.start <= m.now ? 'on' : '';
+  return `<div class="life">${all.filter(a => +a.start < y1).map(a => { const s = Math.max(+a.start, y0), e = Math.min(+a.end, y1); return `<button data-maha="${+a.start}" aria-pressed="${a === sel}" class="${+a.start === +cur.start ? 'on' : ''}" style="flex:${(e - s) / (y1 - y0)}"><b>${a.lord}</b>${T.fmt(new Date(s), m.zone, { year: 'numeric' })}</button>`; }).join('')}</div><p class="meta">Tap any chapter to read it. Gold is where you are now.</p>
+  <h3 class="xl">${sel.lord}, ${span(m, from, sel.end)}</h3><p class="meta">Age ${age(from)} to ${age(sel.end)}</p><p class="lead">${sel.lord} stands for ${X.PLANET[sel.lord]}.</p>${ME.dasha?.[sel.lord] ? `<p>${V.rich(ME.dasha[sel.lord])}</p>` : ''}<p>${G.dashaReading(m.chart, sel.lord)}</p>
+  ${V.areas(i => `<p>${X.DASHA_AREA[sel.lord][i]}</p>`)}
+  <h3>The parts of this chapter</h3><p class="meta">Tap one to see it by area.</p><ul class="ants">${parts.map(a => `<li class="${state(a)}"><details><summary><b>${a.lord}</b><span>${span(m, a.start, a.end)}</span></summary>${lords(a.lord, `<p class="meta">Shorter themes inside it: ${antardashas(a).map(q => `${q.lord} from ${T.my(q.start, m.zone)}`).join(', ')}.</p>`)}</details><p>${V.rich(ME.dasha?.[`${sel.lord}/${a.lord}`] || X.DASHA[a.lord])}</p></li>`).join('')}</ul>`;
 }
+const periods = m => band('periods', `Your mahadasha ${what('dasha')}`, `<div id="periodbody">${periodBody(m)}</div>${ME.year ? `<h3>${ME.year.title}</h3><p>${ME.year.note}</p>${V.areas(i => ME.year.areas[i].map(([h, t]) => `<p><span class="hl">${h}</span><br>${t}</p>`).join(''))}` : ''}`, 'tint');
 let view = 'birth', house = 10;
 function chartBody(m) {
   const c = m.chart, P9 = S.GRAHAS.map(b => c.planets[b]), all = Object.values(c.planets);
@@ -89,7 +92,7 @@ function chartBody(m) {
   <p class="lead">${X.WHAT[{ birth: 'd1', nav: 'nav', now: 'now' }[view]]}</p>
   <div class="two"><div>${north(first, bodies, house)}<p class="meta">Tap a box to read it. The small number is the zodiac sign, 1 for Aries to 12 for Pisces.</p></div>
   <div class="card"><h3>Box ${house}: ${X.HOUSE[house]}</h3><p>For example: ${X.HOUSE_EG[house]}.</p>${inH.map(b => `<p><b>${b.name}.</b> ${say(b)}</p>`).join('') || `<p>No planet here, which is normal. It means this area ${view === 'now' ? 'is quiet right now' : 'runs in the background'}.${view === 'birth' ? ` Its planet, ${lord}, sits in the area of ${X.HOUSE[c.planets[lord].house]}, so look there too.` : ''}</p>`}</div></div>
-  <h3>${{ birth: 'Every planet in your birth chart', nav: 'What you are like inside, planet by planet', now: 'Where each planet is touching your life today' }[view]}</h3><ul class="planets">${list.map(([b, t, s]) => `<li><b>${b}</b><span>${s || V.cap(X.PLANET[b])}</span><p>${t}</p></li>`).join('')}</ul>`;
+  <h3>${{ birth: 'Every planet in your birth chart', nav: 'What you are like inside, planet by planet', now: 'Where each planet is touching your life today' }[view]}</h3><ul class="planets">${list.map(([b, t, s]) => `<li><b>${b}</b><span>${s || V.cap(X.PLANET[b])}</span><p>${V.lead(t)}</p></li>`).join('')}</ul>`;
 }
 function vedic(m) {
   const c = m.chart, mo = c.planets.Moon, a = c.asc, su = c.planets.Sun;
@@ -97,10 +100,10 @@ function vedic(m) {
 }
 function numbers(m) {
   const c = m.core, y = m.today.num, yr = m.today.parts.y, N1 = X.NUM;
-  const core = [[c.mulank, 'Birth number', 'How you act day to day', c.sums.mulank, 'mulank'], [c.life, 'Life path', 'What your life keeps teaching you', c.sums.life, 'life']];
-  if (c.name) core.push([c.name.n, 'Name number', `How "${esc(m.p.n)}" works in the world`, c.name.sum, 'name']); if (c.soul) core.push([c.soul.n, 'Soul number', 'What you want deep down (vowels in your name)', c.soul.sum, 'soul']); if (c.outer) core.push([c.outer.n, 'Outer number', 'What people see first (consonants in your name)', c.outer.sum, 'outer']);
+  const core = [[c.mulank, 'Birth number (Mulank)', 'How you act day to day', c.sums.mulank, 'mulank'], [c.life, 'Destiny number (Bhagyank)', 'What life keeps asking of you', c.sums.life, 'life']];
+  if (c.name) core.push([c.name.n, 'Name number (Namank)', `How "${esc(m.p.n)}" lands with people`, `${c.name.letters}. ${c.name.sum}`, 'name']);
   const on = c.pinnacles.find(q => !q.to || yr < q.to), cyc = n => cycles(m.p, { y: n, m: 1, d: 1 }).year;
-  return band('numbers', 'Your numerology', `<div class="three nums">${core.map(([n, t, s, sum, k], i) => `<article><p class="bignum">${n}</p><h3>${t}: ${N1[n].n.charAt(0).toLowerCase() + N1[n].n.slice(1)}</h3><p class="meta">${s}. Worked out as: ${sum}.</p>${core.findIndex(x => x[0] === n) < i ? `<p>The same number as your ${core.find(x => x[0] === n)[1].toLowerCase()}, so this side of you is extra strong.</p>` : `<p>${N1[n].is} ${N1[n].good}</p><p><b>Watch for:</b> ${N1[n].watch.charAt(0).toLowerCase() + N1[n].watch.slice(1)}</p>`}${ME.numbers?.[k] ? `<p><b>For you:</b> ${ME.numbers[k]}</p>` : ''}</article>`).join('')}</div>${ME.numbers?.all ? `<p class="lead">${ME.numbers.all}</p>` : ''}${c.chaldean && c.chaldean !== c.name?.n ? `<p class="meta">Some numerologists use the Chaldean system, where your name adds up to ${c.chaldean} instead.</p>` : ''}
+  return band('numbers', 'Your numerology', `<div class="three nums">${core.map(([n, t, s, sum, k], i) => `<article><p class="bignum">${n}</p><h3>${t}: ${low(N1[n].n)}</h3><p class="meta">${s}. Ruled by ${X.RULER[n]} (${X.HINDI[X.RULER[n]]}). ${V.cap(sum)}. ${k === 'name' ? what('name') : ''}</p>${core.findIndex(x => x[0] === n) < i ? `<p>The same number as your ${core.find(x => x[0] === n)[1].toLowerCase()}, so this side of you is extra strong.</p>` : `<p>${N1[n].is} ${N1[n].good}</p><p><b>Watch for:</b> ${N1[n].watch.charAt(0).toLowerCase() + N1[n].watch.slice(1)}</p>`}${ME.numbers?.[k] ? `<p><b>For you:</b> ${V.rich(ME.numbers[k])}</p>` : ''}</article>`).join('')}</div>${ME.numbers?.all ? `<p class="lead">${V.rich(ME.numbers.all)}</p>` : ''}
   <div class="two"><div><h3>Your years</h3><p class="meta">Birth day and month plus the year. ${yr}: ${m.sums.year}.</p><ul class="plain">${Array.from({ length: 6 }, (_, i) => yr + i).map(n => `<li class="${n === yr ? 'on' : ''}"><b>${n} is ${V.a(cyc(n))}.</b> ${ME.years?.[n] || N1[cyc(n)].year}</li>`).join('')}</ul></div>
   <div><h3>Your long chapters ${what('pinnacle')}</h3><ul class="plain">${c.pinnacles.map(q => `<li class="${q === on ? 'on' : ''}"><b>${q.to ? `${q.from} to ${q.to}` : `From ${q.from}`} is ${V.a(q.n)}.</b> ${N1[q.n].core} ${N1[q.n].good}</li>`).join('')}</ul></div></div>
   <div class="two"><div><h3>Your Lo Shu grid</h3><p>${X.WHAT.grid}</p><div class="loshu">${[4, 9, 2, 3, 5, 7, 8, 1, 6].map(n => `<div class="${c.grid[n] ? 'has' : ''}"><b>${c.grid[n] ? String(n).repeat(c.grid[n]) : n}</b><small>${X.GRID[n][0]}</small></div>`).join('')}</div><ul class="plain">${X.GRID_ROWS.map(([r, t, s], i) => { const k = r.filter(n => c.grid[n]).length; return `<li><b>${['Top', 'Middle', 'Bottom'][i]} row, ${t.toLowerCase()}: ${k} of 3.</b> ${V.cap(s)}. ${['You learn this by practice.', 'You use this when you need it.', 'This comes fairly easily.', 'This is a full row, so a real strength.'][k]}</li>`; }).join('')}</ul></div>
@@ -127,15 +130,17 @@ function start(p) {
   const showSaved = () => {
     const done = store.get(dayKey)?.done || [];
     app.querySelectorAll('[data-tick]').forEach(x => x.checked = done.includes(x.dataset.tick));
-    app.querySelectorAll('[data-moon]').forEach(x => x.querySelectorAll('[data-feel]').forEach(b => b.setAttribute('aria-pressed', store.get(x.dataset.moon)?.feel === +b.dataset.feel)));
+    app.querySelectorAll('[data-moon]').forEach(x => x.querySelectorAll('[data-feel],[data-maha]').forEach(b => b.setAttribute('aria-pressed', store.get(x.dataset.moon)?.feel === +b.dataset.feel)));
   };
   start.saved = showSaved; showSaved(); mountAsk(m);
   app.onchange = e => { if (e.target.dataset.tick) store.set(dayKey, { done: [...app.querySelectorAll('[data-tick]:checked')].map(x => x.dataset.tick) }); };
+  const redrawPeriods = () => document.getElementById('periodbody').innerHTML = periodBody(m);
   const redraw = () => document.getElementById('chartbody').innerHTML = chartBody(m);
   app.onclick = async e => {
-    const el = e.target.closest('[data-go],[data-day],[data-view],[data-house],[data-copy],[data-edit],[data-feel]'); if (!el) return; const d = el.dataset;
+    const el = e.target.closest('[data-go],[data-day],[data-view],[data-house],[data-copy],[data-edit],[data-feel],[data-maha]'); if (!el) return; const d = el.dataset;
     if (d.go) document.getElementById(d.go).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    if (d.day) { document.getElementById('dayinfo').innerHTML = dayInfo(m, +d.day); app.querySelectorAll('[data-day]').forEach(b => b.setAttribute('aria-pressed', b === el)); }
+    if (d.day) V.pickDay(el.closest('.wmain') || document.getElementById('month'), m, +d.day);
+    if (d.maha) { maha = +d.maha; redrawPeriods(); app.querySelector(`[data-maha="${maha}"]`).focus(); }
     if (d.view) { view = d.view; redraw(); app.querySelector(`[data-view=${view}]`).focus(); }
     if (d.house) { house = +d.house; redraw(); app.querySelector(`[data-house="${house}"]`).focus(); }
     if (d.feel) { const k = el.closest('[data-moon]').dataset.moon, v = +d.feel; store.set(k, { feel: store.get(k)?.feel === v ? null : v }); showSaved(); }
@@ -143,7 +148,7 @@ function start(p) {
     if ('copy' in d) { const url = P.link(p, d.copy ? `widgets/${d.copy}.html` : ''), old = el.textContent; try { await navigator.clipboard.writeText(url); el.textContent = 'Copied'; } catch { prompt('Copy this link', url); } setTimeout(() => el.textContent = old, 1500); }
   };
   app.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.house) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } };
-  document.getElementById('dayinfo').innerHTML = dayInfo(m, 0);
+  V.pickDay(document.getElementById('month'), m, 0);
   const key = +m.today.start; clearInterval(start.t);
   start.t = setInterval(() => { if (+T.dayStart(new Date(), m.zone) !== key && !document.getElementById('askin')?.value) start(p); }, 60000);
 }
